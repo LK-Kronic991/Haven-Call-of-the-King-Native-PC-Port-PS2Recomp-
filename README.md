@@ -16,3 +16,13 @@ Work-in-progress native Windows port of **Haven: Call of the King** (PlayStation
 ### Function & Binary Stats
 - **Total Game Functions Mapped:** 7,107 (`2,897,656` bytes of MIPS code)
 - **Native / HLE Functions Active:** 360 (`5.07%` of functions)
+
+
+
+
+
+
+https://github.com/user-attachments/assets/2bb6312c-d74c-462e-ae77-cd808c22e5e3
+
+
+
