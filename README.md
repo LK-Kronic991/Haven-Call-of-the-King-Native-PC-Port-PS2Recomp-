@@ -1,22 +1,24 @@
+Work-in-progress native Windows port of Haven: Call of the King (PlayStation 2, US) built using static recompilation (PS2Recomp).
 
-# Haven: Call of the King — Native PC Port (PS2Recomp)
+Note: Source code and hooks are currently private while core subsystems are being finished. You will need your own legally obtained US copy of the game once builds are released.
 
-Work-in-progress native Windows port of **Haven: Call of the King** (PlayStation 2, US) built using static recompilation ([PS2Recomp](https://github.com)).
+Current Progress (78.6% Milestones)
+✅ Boot: Complete
+✅ File Loading / Nu2 Engine: Complete (native disc I/O & DLL hooks)
+🟡 Graphics / Renderer: In progress (GS / VU1 native translation)
+🟡 Audio: In progress (SPU2 / sound hooks)
+✅ Controls: Complete
+✅ PC Settings Menu (in-game): Complete
+🟡 In-Game Playability: In progress
 
-> **Note:** Source code and hooks are currently private while core subsystems are being finished. You will need your own legally obtained US copy of the game once builds are released.
-
-## Current Progress (`58.3%` Milestones)
-- ✅ **Boot:** Complete
-- ✅ **File Loading / Nu2 Engine:** Complete (native disc I/O & DLL hooks)
-- 🟡 **Graphics / Renderer:** In progress (GS / VU1 native translation)
-- 🟡 **Audio:** In progress (SPU2 / sound hooks)
-- ⬜ **Controls:** Not started
-- 🟡 **In-Game Playability:** In progress
-
-### Function & Binary Stats
-- **Total Game Functions Mapped:** 7,107 (`2,897,656` bytes of MIPS code)
-- **Native / HLE Functions Active:** 360 (`5.07%` of functions)
-
+Function & Binary Stats
+Total Game Functions Mapped: 7,107 (2,897,656 bytes of MIPS code)
+Native C++ Hooks: 18 (16,412 bytes)
+Runtime HLE (SDK / libc / kernel): 354 (60,496 bytes)
+Unimplemented Stubs (TODO): 41 (2,428 bytes)
+Still Recompiled MIPS → C++: 6,694 (2,818,320 bytes)
+Native by Functions: 5.23%
+Native by Bytes: 2.65%   
 
 
 
