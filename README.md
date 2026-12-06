@@ -2,13 +2,21 @@ Work-in-progress native Windows port of Haven: Call of the King (PlayStation 2, 
 
 Note: Source code and hooks are currently private while core subsystems are being finished. You will need your own legally obtained US copy of the game once builds are released.
 
+
 Current Progress (78.6% Milestones)
+
 ✅ Boot: Complete
+
 ✅ File Loading / Nu2 Engine: Complete (native disc I/O & DLL hooks)
+
 🟡 Graphics / Renderer: In progress (GS / VU1 native translation)
+
 🟡 Audio: In progress (SPU2 / sound hooks)
+
 ✅ Controls: Complete
+
 ✅ PC Settings Menu (in-game): Complete
+
 🟡 In-Game Playability: In progress
 
 Function & Binary Stats
