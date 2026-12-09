@@ -1,3 +1,7 @@
+
+
+https://github.com/user-attachments/assets/494d8e04-0a74-47e3-b365-c9516e48f217
+
 Work-in-progress native Windows port of Haven: Call of the King (PlayStation 2, US) built using static recompilation (PS2Recomp).
 
 Note: Source code and hooks are currently private while core subsystems are being finished. You will need your own legally obtained US copy of the game once builds are released.
