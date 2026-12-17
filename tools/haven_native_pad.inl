@@ -351,16 +351,22 @@ namespace haven_pad
                 s.mouseCaptured.store(0, std::memory_order_relaxed);
         }
 
-        static bool s_cursorHidden = false;
-        if (wantCapture && !s_cursorHidden)
+        // Cursor: captured for mouse look, shown in the menus, otherwise hidden while it is over the game picture
+        // (it still shows over other windows and the desktop). PS2X_SHOW_CURSOR=1 keeps it visible.
+        static const bool s_alwaysShow = [] { const char *v = std::getenv("PS2X_SHOW_CURSOR"); return v && v[0] == '1'; }();
+        static int s_cursor = 0; // 0 shown, 1 hidden, 2 captured
+        const int wantCursor = wantCapture ? 2 : (inMenu || s_alwaysShow) ? 0 : 1;
+        if (wantCursor != s_cursor)
         {
-            DisableCursor();
-            s_cursorHidden = true;
-        }
-        else if (!wantCapture && s_cursorHidden)
-        {
-            EnableCursor();
-            s_cursorHidden = false;
+            if (s_cursor == 2)
+                EnableCursor();
+            if (wantCursor == 2)
+                DisableCursor();
+            else if (wantCursor == 1)
+                HideCursor();
+            else
+                ShowCursor();
+            s_cursor = wantCursor;
         }
 
         const bool holdActive = (mlMode == 1 && !inMenu && IsWindowFocused() && IsMouseButtonDown(MOUSE_BUTTON_RIGHT));

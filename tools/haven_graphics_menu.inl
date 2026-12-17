@@ -11,6 +11,7 @@
 #include <cmath>
 
 extern "C" void havenSetSwapInterval(int interval);
+int havenActiveGamepad(); // ps2_pad.cpp
 
 namespace
 {
@@ -76,10 +77,7 @@ namespace
 
     inline int havenFindGamepad()
     {
-        for (int i = 0; i < 4; ++i)
-            if (IsGamepadAvailable(i))
-                return i;
-        return -1;
+        return havenActiveGamepad(); // ps2_pad.cpp: the pad the player last used
     }
 
     // Returns true if rlImGuiBegin/End should run this frame.

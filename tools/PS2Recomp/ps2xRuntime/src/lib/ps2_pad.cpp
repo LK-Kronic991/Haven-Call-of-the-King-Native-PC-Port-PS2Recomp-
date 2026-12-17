@@ -1,6 +1,8 @@
 #include "runtime/ps2_pad.h"
 #include "ps2_host_backend.h"
 #include <cstring>
+#include <cmath>
+#include <cstdio>
 
 namespace
 {
@@ -25,6 +27,46 @@ namespace
     constexpr uint16_t PAD_L2 = 0x0100u;
 }
 
+// haven-local: the controller the player is using. Slot 0 is not always it: with Steam Input on (a Steam
+// Controller, or any pad started from Steam) the real controller can sit in slot 0 while Steam's virtual Xbox pad
+// is slot 1, and only a pad with a known layout ever reports buttons. So follow the last pad that moved.
+int havenActiveGamepad()
+{
+    static int s_pad = -1;
+    static bool s_listed = false;
+    if (!s_listed && IsWindowReady())
+    {
+        s_listed = true;
+        for (int i = 0; i < 4; ++i)
+            if (IsGamepadAvailable(i))
+                std::fprintf(stderr, "[haven-pad] controller %d: %s\n", i, GetGamepadName(i) ? GetGamepadName(i) : "?");
+    }
+    for (int i = 0; i < 4; ++i)
+    {
+        if (i == s_pad || !IsGamepadAvailable(i))
+            continue;
+        bool moved = false;
+        for (int b = GAMEPAD_BUTTON_LEFT_FACE_UP; b <= GAMEPAD_BUTTON_RIGHT_THUMB && !moved; ++b)
+            moved = IsGamepadButtonDown(i, b);
+        for (int a = GAMEPAD_AXIS_LEFT_X; a <= GAMEPAD_AXIS_RIGHT_Y && !moved; ++a)
+            moved = std::fabs(GetGamepadAxisMovement(i, a)) > 0.5f;
+        if (moved)
+        {
+            s_pad = i;
+            std::fprintf(stderr, "[haven-pad] using controller %d: %s\n", i, GetGamepadName(i) ? GetGamepadName(i) : "?");
+            return s_pad;
+        }
+    }
+    if (s_pad < 0 || !IsGamepadAvailable(s_pad))
+    {
+        s_pad = -1;
+        for (int i = 0; i < 4 && s_pad < 0; ++i)
+            if (IsGamepadAvailable(i))
+                s_pad = i;
+    }
+    return s_pad;
+}
+
 bool PSPadBackend::readState(int /*port*/, int /*slot*/, uint8_t *data, size_t size)
 {
     if (!data || size < 32)
@@ -38,8 +80,8 @@ bool PSPadBackend::readState(int /*port*/, int /*slot*/, uint8_t *data, size_t s
     data[4] = data[5] = data[6] = data[7] = kPadStickCenter;
 
     uint16_t btns = 0xFFFFu;
-    constexpr int kGamepad = 0;
-    const bool useGamepad = IsGamepadAvailable(kGamepad);
+    const int kGamepad = havenActiveGamepad();
+    const bool useGamepad = kGamepad >= 0;
     auto clearBit = [&btns](uint16_t mask)
     { btns &= ~mask; };
 
