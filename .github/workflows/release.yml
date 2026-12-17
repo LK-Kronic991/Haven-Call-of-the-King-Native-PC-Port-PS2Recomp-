@@ -1,0 +1,39 @@
+# The downloads are packed on the developer's PC (launcher/make_release.py), because building the runtime needs files
+# made from the disc. Here GitHub only checks: that the launcher still compiles, and that a release is safe to share.
+name: Checks
+on:
+  push:
+    paths: ["launcher/**", ".github/workflows/release.yml"]
+  pull_request:
+    paths: ["launcher/**"]
+  release:
+    types: [published, edited]
+permissions:
+  contents: read
+jobs:
+  launcher:
+    if: github.event_name != 'release'
+    runs-on: windows-latest
+    defaults:
+      run:
+        shell: msys2 {0}
+    steps:
+      - uses: actions/checkout@v4
+      - uses: msys2/setup-msys2@v2
+        with:
+          msystem: UCRT64
+          install: git mingw-w64-ucrt-x86_64-gcc mingw-w64-ucrt-x86_64-cmake mingw-w64-ucrt-x86_64-ninja
+      - run: git clone --depth 1 -b v1.92.7-docking https://github.com/ocornut/imgui.git ../imgui
+      - run: cmake -S launcher -B build -G Ninja -DCMAKE_BUILD_TYPE=Release -DIMGUI_DIR="$(cygpath -m "$PWD/../imgui")" && cmake --build build
+  release-files:
+    if: github.event_name == 'release'
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: gh release download "$TAG" -D files && python launcher/check_release.py files
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ github.event.release.tag_name }}

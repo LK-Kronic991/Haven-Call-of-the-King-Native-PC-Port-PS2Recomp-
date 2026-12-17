@@ -1,68 +1,34 @@
-# Prerequisites
-*.d
+# Nothing from the game disc, and nothing made from it
+*.iso
+*.bin
+*.elf
+*.irx
+extracted/
+recomp_output/
+saves/
+game/
+work/*
+!work/config/
+work/config/*
+!work/config/haven.toml
+tools/PS2Recomp/ps2xRuntime/src/runner/
+ps2_recompiled_*.h
+haven_dll_table.h
+haven_nusound2_rec.inl
+haven_vu1_terrain_gen.inl
+haven_vu1_aot.inl
+haven_vu1_seq.inl
+haven_vu1_blk.inl
 
-# Compiled Object files
-*.slo
-*.lo
+# Builds
+build-*/
+out/
+*.exe
+*.dll
+*.a
 *.o
 *.obj
-
-# Precompiled Headers
 *.gch
-*.pch
-
-# Linker files
-*.ilk
-
-# Debugger Files
-*.pdb
-
-# Compiled Dynamic libraries
-*.so
-*.dylib
-*.dll
-*.so.*
-
-# Fortran module files
-*.mod
-*.smod
-
-# Compiled Static libraries
-*.lai
-*.la
-*.a
-*.lib
-
-# Executables
-*.exe
-*.out
-*.app
-
-# Build directories
-[Bb]uild/
-[Bb]uild-*/
-cmake-build-*/
-
-# CMake generated files
-CMakeFiles/
-CMakeCache.txt
-cmake_install.cmake
-Makefile
-install_manifest.txt
-compile_commands.json
-
-# Temporary files
-*.tmp
 *.log
-*.bak
-*.swp
-
-# vcpkg
-vcpkg_installed/
-
-# debug information files
-*.dwo
-
-# test output & cache
-Testing/
-.cache/
+__pycache__/
+imgui.ini
