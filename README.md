@@ -30,7 +30,7 @@ Windows may warn about an unknown program, because the launcher is not signed. N
 - HDR (new, not tested on many screens yet)
 - Keyboard and mouse, PlayStation and Xbox controllers, rumble
 - Steam Controller: press **Add to Steam** under Tools, then start Haven from your Steam library
-- Saves as normal files, and saves that remember your exact spot
+- Saves as normal files
 
 The game has been played through to the end. Known problem: a pause of just under a second when a save loads.
 

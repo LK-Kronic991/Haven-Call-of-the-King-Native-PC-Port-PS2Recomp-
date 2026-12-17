@@ -4,6 +4,9 @@ file(STRINGS VERSION HAVEN_VERSION LIMIT_COUNT 1)
 set_property(DIRECTORY APPEND PROPERTY CMAKE_CONFIGURE_DEPENDS VERSION)
 string(REPLACE "." "," HAVEN_VERSION_RC "${HAVEN_VERSION},0")
 configure_file(src/launcher.rc.in launcher.rc @ONLY)
+# the icon and manifest are pulled in by the .rc file; rebuild it when they change
+set_source_files_properties(${CMAKE_CURRENT_BINARY_DIR}/launcher.rc PROPERTIES
+    OBJECT_DEPENDS "${CMAKE_CURRENT_SOURCE_DIR}/src/launcher.ico;${CMAKE_CURRENT_SOURCE_DIR}/src/launcher.manifest")
 set(CMAKE_CXX_STANDARD 20)
 set(CMAKE_CXX_STANDARD_REQUIRED ON)
 set(IMGUI_DIR "${CMAKE_CURRENT_SOURCE_DIR}/../tools/PS2Recomp/build-game/_deps/imgui-src" CACHE PATH "Dear ImGui source folder")

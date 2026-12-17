@@ -11,7 +11,7 @@
 // In a cutscene the last checkpoint is stored instead; in a vehicle or flying nothing is (the save loads normally).
 // RestartGame then starts the music that belongs to the start point; havenEsMusicHook swaps in the tune that was playing
 // when the save was written (spot files from before that was stored: the tune the level itself asked for).
-// PS2X_EXACT_SAVE=0 turns it off.
+// Off by default since 2026-12-17 (the game's own save system only); PS2X_EXACT_SAVE=1 turns it on.
 #pragma once
 
 #include <cctype>
@@ -514,10 +514,20 @@ namespace
             s_armed = 0u;
         else if (cur != s_cur)
             s_armed = (s_cur != 0u && box == s_cur) ? cur : 0u;
+        if (cur != s_cur || box != s_box)   // rare: once per level change; shows what happens on a death or a load
+        {
+            float at[3];
+            std::memcpy(at, havenEsPtr(rdram, kEsPlayer), 12);
+            const std::string c = havenEsLevelName(rdram, cur), b = havenEsLevelName(rdram, box);
+            std::fprintf(stderr, "[haven-level] current %s, boxes %s, Haven at (%.2f %.2f %.2f), frame %u\n",
+                         c.empty() ? "-" : c.c_str(), b.empty() ? "-" : b.c_str(), at[0], at[1], at[2],
+                         havenEsU32(rdram, kEsFrameCounter));
+        }
         s_cur = cur;
         s_box = box;
         LevConCheckLevelActive_0x2f5ae8(rdram, ctx, runtime);
-        if (s_armed == 0u || ctx->pc != ra || out == 0u || havenEsU32(rdram, out) != s_armed)
+        static const bool sync = [] { const char *v = std::getenv("PS2X_LEVEL_BOX_SYNC"); return !(v && v[0] == '0'); }();
+        if (!sync || s_armed == 0u || ctx->pc != ra || out == 0u || havenEsU32(rdram, out) != s_armed)
             return;
         std::memcpy(havenEsPtr(rdram, kBoxLevel), &s_armed, 4);
         s_box = s_armed;
@@ -532,9 +542,14 @@ namespace
         runtime.registerFunction(0x2092028u, havenArenaPrizeInit);
         if (!runtime.registerFunction(0x2F5AE8u, havenLevelBoxSyncHook))
             std::fprintf(stderr, "[haven-level] level box hook FAILED\n");
+        else if (const char *b = std::getenv("PS2X_LEVEL_BOX_SYNC"); b && b[0] == '0')
+            std::fprintf(stderr, "[haven-level] level boxes after a script level change: left to the game (PS2X_LEVEL_BOX_SYNC=0)\n");
         const char *v = std::getenv("PS2X_EXACT_SAVE");
-        if (v && v[0] == '0')
+        if (!v || v[0] != '1')
+        {
+            std::fprintf(stderr, "[haven-spot] exact-spot saves: off, the game's own saves only (PS2X_EXACT_SAVE=1 turns them on)\n");
             return;
+        }
         const bool ok = runtime.registerFunction(0x20242E8u, havenEsBotArenaInit) &&
                         runtime.registerFunction(0x2F5880u, havenEsSetNameHook) &&
                         runtime.registerFunction(0x294620u, havenEsRestartHook) &&
@@ -545,6 +560,6 @@ namespace
                         runtime.registerFunction(0x2A7B20u, havenEsProcessCameraHook);
         if (ok)
             g_havenSaveFileClosed = havenEsSaveFileClosed;
-        std::fprintf(stderr, "[haven-spot] exact-spot saves: %s (PS2X_EXACT_SAVE=0 turns them off)\n", ok ? "on" : "FAILED");
+        std::fprintf(stderr, "[haven-spot] exact-spot saves: %s (on because PS2X_EXACT_SAVE=1)\n", ok ? "on" : "FAILED");
     }
 }
